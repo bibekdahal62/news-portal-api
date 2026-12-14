@@ -4,11 +4,10 @@ const newsSchema = new mongoose.Schema(
   {
     title: {
       type: String,
-      required: true,
+      required: [true, "Title is required"],
       trim: true,
-      maxlength: 100,
+      maxlength: 200,
     },
-
     slug: {
       type: String,
       required: true,
@@ -16,78 +15,67 @@ const newsSchema = new mongoose.Schema(
       lowercase: true,
       trim: true,
     },
-
-    shortDescription: {
+    summary: {
       type: String,
-      required: true,
+      required: [true, "Summary is required"],
       trim: true,
-      maxlength: 150,
+      maxlength: 400,
     },
-
-    longDescription: {
+    content: {
       type: String,
-      required: true,
-      minlength: 150,
+      required: [true, "Content is required"],
     },
-
-    imageUrl: {
-      type: String,
-      required: true,
-    },
-
     category: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "Category",
-      required: true,
+      required: [true, "Category is required"],
     },
-
-    createdBy: {
+    author: {
       type: mongoose.Schema.Types.ObjectId,
-      ref: "User",
-      required: true,
+      ref: "Admin",
+      required: [true, "Author is required"],
     },
-
+    image: {
+      url: { type: String, required: true },
+      publicId: { type: String, default: null },
+    },
+    tags: [{ type: String, trim: true }],
     status: {
       type: String,
-      enum: ["draft", "published", "archived"],
+      enum: ["draft", "published"],
       default: "draft",
     },
-
     isFeatured: {
       type: Boolean,
       default: false,
     },
-
     isBreaking: {
       type: Boolean,
       default: false,
     },
-
     viewCount: {
       type: Number,
       default: 0,
       min: 0,
     },
-
     publishedAt: {
       type: Date,
       default: null,
     },
-
     isActive: {
       type: Boolean,
       default: true,
     },
   },
-  {
-    timestamps: true,
-  },
+  { timestamps: true }
 );
 
-// Indexes
+// Indexes for frequently queried fields
+newsSchema.index({ slug: 1 }, { unique: true });
 newsSchema.index({ category: 1, status: 1, publishedAt: -1 });
-newsSchema.index({ status: 1, publishedAt: -1 });
-newsSchema.index({ title: "text", shortDescription: "text" });
+newsSchema.index({ status: 1, publishedAt: -1, isFeatured: -1 });
+newsSchema.index({ status: 1, isBreaking: -1, publishedAt: -1 });
+newsSchema.index({ title: "text", summary: "text", content: "text", tags: "text" });
 
 const News = mongoose.model("News", newsSchema);
 

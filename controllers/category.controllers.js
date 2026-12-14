@@ -1,24 +1,65 @@
-import categoryServices from "../services/category.services.js";
+import * as categoryService from "../services/category.services.js";
+import { sendSuccess } from "../utils/response.js";
 
-const getAllCategories = async (req, res) => {
+export const getAll = async (req, res, next) => {
   try {
-    const categories = await categoryServices.getAllCategories();
-    res.status(200).json(categories);
-  } catch (error) {
-    res.status(error.statusCode || 500).json({ error: error.message });
-  }
+    const result = await categoryService.getAllCategories(req.validatedQuery || {}, { public: true });
+    return sendSuccess(res, { message: "Categories", data: result.data, meta: result.meta });
+  } catch (error) { next(error); }
 };
 
-const createCategory = async (req, res) => {
+export const getAllAdmin = async (req, res, next) => {
   try {
-    const category = await categoryServices.createCategory(req.body);
-    res.status(201).json(category);
-  } catch (error) {
-    res.status(error.statusCode || 500).json({ error: error.message });
-  }
+    const result = await categoryService.getAllCategories(req.validatedQuery || {});
+    return sendSuccess(res, { message: "Categories", data: result.data, meta: result.meta });
+  } catch (error) { next(error); }
 };
 
-export default {
-  getAllCategories,
-  createCategory,
+export const create = async (req, res, next) => {
+  try {
+    const data = await categoryService.createCategory(req.body);
+    return sendSuccess(res, { statusCode: 201, message: "Category created", data });
+  } catch (error) { next(error); }
+};
+
+export const getById = async (req, res, next) => {
+  try {
+    const data = await categoryService.getCategoryById(req.params.id);
+    return sendSuccess(res, { message: "Category", data });
+  } catch (error) { next(error); }
+};
+
+export const getBySlug = async (req, res, next) => {
+  try {
+    const data = await categoryService.getCategoryBySlug(req.params.slug);
+    return sendSuccess(res, { message: "Category", data });
+  } catch (error) { next(error); }
+};
+
+export const update = async (req, res, next) => {
+  try {
+    const data = await categoryService.updateCategory(req.params.id, req.body);
+    return sendSuccess(res, { message: "Category updated", data });
+  } catch (error) { next(error); }
+};
+
+export const remove = async (req, res, next) => {
+  try {
+    const result = await categoryService.deleteCategory(req.params.id);
+    return sendSuccess(res, result);
+  } catch (error) { next(error); }
+};
+
+export const reorder = async (req, res, next) => {
+  try {
+    const result = await categoryService.reorderCategories(req.body);
+    return sendSuccess(res, result);
+  } catch (error) { next(error); }
+};
+
+export const toggle = async (req, res, next) => {
+  try {
+    const data = await categoryService.toggleCategory(req.params.id);
+    return sendSuccess(res, { message: "Category toggled", data });
+  } catch (error) { next(error); }
 };
